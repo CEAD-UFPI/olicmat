@@ -28,7 +28,7 @@ import {
 import type { CriarInscricaoDto } from "./dto/inscricao.dto.js";
 import type { Request as ExpressReq } from "express";
 import { UploadService } from "../../upload/upload.service.js";
-import { semNotaFase1 } from "../sem-nota-fase1.js";
+import { semNotas } from "../sem-nota-fase1.js";
 
 interface AuthUser {
   id: string;
@@ -77,8 +77,10 @@ export class InscricaoController {
   @UseGuards(JwtAuthGuard)
   @Get("minha")
   async minha(@Request() req: ExpressReq & { user: AuthUser }) {
-    // A nota da Fase 1 é divulgada no site, não no painel do participante.
-    return semNotaFase1(await this.inscricaoService.buscarPorUsuario(req.user.id));
+    // Notas (Fase 1, Fase 2, final) e medalha só aparecem depois da divulgação final.
+    const inscricao = await this.inscricaoService.buscarPorUsuario(req.user.id);
+    if (await this.inscricaoService.resultadoFinalPublicado(inscricao.edicaoId)) return inscricao;
+    return semNotas(inscricao);
   }
 
   @UseGuards(JwtAuthGuard)

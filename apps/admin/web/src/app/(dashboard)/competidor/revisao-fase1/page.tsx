@@ -16,7 +16,7 @@ interface Item {
 type Revisao =
   | { disponivel: false }
   | { disponivel: true; participou: false }
-  | { disponivel: true; participou: true; prova: string; nota: number | null; itens: Item[]; acertos: number; total: number };
+  | { disponivel: true; participou: true; prova: string; nota: number | null; itens: Item[]; acertos: number | null; total: number };
 
 const cartao = "border border-[var(--border-color)] rounded-2xl p-6 bg-[var(--bg-secondary)]";
 const titulo = "text-3xl font-bold text-[var(--text-primary)] font-[family-name:var(--font-fraunces)]";
@@ -66,18 +66,26 @@ export default function RevisaoFase1Page() {
       ) : (
         <>
           <div className={`${cartao} grid gap-4 sm:grid-cols-3 text-center`}>
-            <div>
-              <p className="text-xs uppercase tracking-widest text-[var(--text-tertiary)]">Acertos</p>
-              <p className="text-3xl font-bold text-emerald-300 tabular-nums mt-1">{r.acertos}<span className="text-lg text-[var(--text-tertiary)]"> / {r.total}</span></p>
-            </div>
-            <div>
-              <p className="text-xs uppercase tracking-widest text-[var(--text-tertiary)]">Erros e em branco</p>
-              <p className="text-3xl font-bold text-red-300 tabular-nums mt-1">{r.total - r.acertos}</p>
-            </div>
-            <div>
-              <p className="text-xs uppercase tracking-widest text-[var(--text-tertiary)]">Nota da Fase 1</p>
-              <p className="text-3xl font-bold text-[var(--text-primary)] tabular-nums mt-1">{r.nota != null ? r.nota.toLocaleString("pt-BR") : "—"}</p>
-            </div>
+            {r.acertos != null ? (
+              <>
+                <div>
+                  <p className="text-xs uppercase tracking-widest text-[var(--text-tertiary)]">Acertos</p>
+                  <p className="text-3xl font-bold text-emerald-300 tabular-nums mt-1">{r.acertos}<span className="text-lg text-[var(--text-tertiary)]"> / {r.total}</span></p>
+                </div>
+                <div>
+                  <p className="text-xs uppercase tracking-widest text-[var(--text-tertiary)]">Erros e em branco</p>
+                  <p className="text-3xl font-bold text-red-300 tabular-nums mt-1">{r.total - r.acertos}</p>
+                </div>
+                <div>
+                  <p className="text-xs uppercase tracking-widest text-[var(--text-tertiary)]">Nota da Fase 1</p>
+                  <p className="text-3xl font-bold text-[var(--text-primary)] tabular-nums mt-1">{r.nota != null ? r.nota.toLocaleString("pt-BR") : "—"}</p>
+                </div>
+              </>
+            ) : (
+              <p className="sm:col-span-3 text-sm text-[var(--text-secondary)]">
+                Confira abaixo cada questão com o gabarito oficial. As notas serão divulgadas no resultado final da OLICMAT.
+              </p>
+            )}
             <div className="sm:col-span-3 flex flex-wrap justify-center gap-1.5 pt-1">
               {r.itens.map((i) => (
                 <a key={i.numero} href={`#q${i.numero}`} title={`Questão ${i.numero}`}
@@ -92,7 +100,7 @@ export default function RevisaoFase1Page() {
             {(["todas", "acertos", "erros"] as const).map((f) => (
               <button key={f} onClick={() => setFiltro(f)}
                 className={`text-sm whitespace-nowrap rounded-full px-3 py-1 border ${filtro === f ? "border-[var(--color-gold)] bg-[var(--color-gold)]/15 text-[var(--text-primary)]" : "border-[var(--border-color)] text-[var(--text-secondary)]"}`}>
-                {f === "todas" ? `Todas (${r.total})` : f === "acertos" ? `Acertos (${r.acertos})` : `Erros e em branco (${r.total - r.acertos})`}
+                {f === "todas" ? `Todas (${r.total})` : r.acertos == null ? (f === "acertos" ? "Acertos" : "Erros e em branco") : f === "acertos" ? `Acertos (${r.acertos})` : `Erros e em branco (${r.total - r.acertos})`}
               </button>
             ))}
           </div>

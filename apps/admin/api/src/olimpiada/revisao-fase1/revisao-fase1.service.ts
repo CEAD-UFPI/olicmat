@@ -1,4 +1,5 @@
 import { BadRequestException, Injectable, NotFoundException } from "@nestjs/common";
+import { resultadoFinalPublicado } from "../sem-nota-fase1.js";
 import { PrismaService } from "../../prisma.service.js";
 import { AuditoriaService } from "../../admin/auditoria/auditoria.service.js";
 import { montarRevisao } from "./revisao-fase1.logic.js";
@@ -61,12 +62,16 @@ export class RevisaoFase1Service {
       select: { questaoId: true, alternativaMarcada: true },
     });
     const revisao = montarRevisao(inscricao.id, questoes, new Map(respostas.map((r) => [r.questaoId, r.alternativaMarcada])));
+    // Nota e totais de acertos só depois da divulgação final; antes, só a conferência questão a questão.
+    const liberada = await resultadoFinalPublicado(this.prisma, edicao.id);
     return {
       disponivel: true as const,
       participou: true as const,
       prova: prova.titulo,
-      nota: inscricao.fase1Nota,
-      ...revisao,
+      nota: liberada ? inscricao.fase1Nota : null,
+      itens: revisao.itens,
+      total: revisao.total,
+      acertos: liberada ? revisao.acertos : null,
     };
   }
 

@@ -92,7 +92,7 @@ export default function CompetidorPage() {
           />
           <StatusCard
             titulo="Fase 2"
-            valor={inscricao.notaFinal != null ? `${inscricao.notaFinal} pts` : "Não iniciada"}
+            valor={inscricao.notaFinal != null ? `${inscricao.notaFinal} pts` : inscricao.fase2Tema ? "A divulgar" : "Não iniciada"}
             cor={inscricao.notaFinal != null ? "var(--integral-verde)" : "var(--sigma-azul)"}
             simbolo="∫"
             descricao={inscricao.fase2Tema ? `Tema: ${inscricao.fase2Tema}` : "Videoaula e portfólio digital"}

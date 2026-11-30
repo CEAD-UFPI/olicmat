@@ -1,3 +1,4 @@
+import { resultadoFinalPublicado } from "../sem-nota-fase1.js";
 import {
   Injectable,
   NotFoundException,
@@ -348,6 +349,11 @@ export class InscricaoService {
       inscritos: aInserir.length,
       pulados,
     };
+  }
+
+  /** Ranking publicado = divulgação final: só então o participante vê notas e medalha. */
+  resultadoFinalPublicado(edicaoId: string) {
+    return resultadoFinalPublicado(this.prisma, edicaoId);
   }
 
   async buscarPorUsuario(userId: string) {
