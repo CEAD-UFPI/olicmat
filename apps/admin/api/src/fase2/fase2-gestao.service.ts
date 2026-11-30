@@ -4,7 +4,7 @@ import { PrismaService } from "../prisma.service.js";
 import { AuditoriaService } from "../admin/auditoria/auditoria.service.js";
 import { EmailService } from "../email/email.service.js";
 import { ALERTA_AVALIACAO_HORAS, consolidarNotas, notaDeEncerramento, prazoDe, situacaoEnvio, type TipoArquivo } from "./fase2.regras.js";
-import { CAPACIDADE_AVALIADOR, ehExterno, planejarDistribuicao, planejarRedistribuicao, planejarRemanejamentoLote, podeAvaliar, type InstrucaoLote } from "./fase2-distribuicao.js";
+import { CAPACIDADE_AVALIADOR, ehExterno, planejarDistribuicao, planejarRedistribuicao, planejarRemanejamentoLote, type InstrucaoLote } from "./fase2-distribuicao.js";
 import { edicaoAtual } from "./fase2.edicao.js";
 import { Fase2ArmazenamentoService } from "./fase2-armazenamento.service.js";
 import { formatarEnvio } from "./fase2-participante.service.js";
@@ -688,41 +688,58 @@ export class Fase2GestaoService {
     return { simulacao: false, ...resumo };
   }
 
+  /**
+   * Remanejamento individual LIVRE (fase de encerramento): o administrador escolhe qualquer avaliador.
+   * Não há trava de instituição nem de limite de 10 — o administrador decide. Só continua impedido
+   * o que é impossível: avaliação já concluída e o mesmo avaliador duas vezes no mesmo participante.
+   */
   async remanejar(atribuicaoId: string, novoAvaliadorId: string, actorId: string) {
     const atual = await this.prisma.atribuicaoFase2.findUnique({ where: { id: atribuicaoId } });
     if (!atual) throw new NotFoundException("Atribuição não encontrada");
     if (atual.status !== "PENDENTE") {
       throw new BadRequestException("Só é possível remanejar uma avaliação pendente.");
     }
+    if (atual.avaliadorId === novoAvaliadorId) throw new BadRequestException("Este já é o avaliador atual.");
     const novo = (await this.listarAvaliadores()).find((x) => x.id === novoAvaliadorId);
     if (!novo) throw new BadRequestException("Avaliador inválido.");
-    const insc = await this.prisma.inscricao.findUnique({ where: { id: atual.inscricaoId }, select: { instituicaoId: true } });
-    if (!insc || !podeAvaliar(novo, insc.instituicaoId)) {
-      throw new BadRequestException("O avaliador deve ser de instituição diferente da do participante (e ter instituição cadastrada).");
-    }
-    if (novo.carga >= CAPACIDADE_AVALIADOR) {
-      throw new BadRequestException(`Este avaliador já tem ${novo.carga} participantes (máximo ${CAPACIDADE_AVALIADOR}).`);
-    }
-    const conflito = await this.prisma.atribuicaoFase2.findUnique({
-      where: { inscricaoId_avaliadorId: { inscricaoId: atual.inscricaoId, avaliadorId: novoAvaliadorId } },
-    });
-    if (conflito) throw new BadRequestException("Este avaliador já tem este participante.");
 
-    const [, nova] = await this.prisma.$transaction([
-      this.prisma.atribuicaoFase2.update({ where: { id: atual.id }, data: { status: "REMANEJADA" } }),
-      this.prisma.atribuicaoFase2.create({
-        data: { inscricaoId: atual.inscricaoId, avaliadorId: novoAvaliadorId, ordem: atual.ordem, atribuidoPorId: actorId },
-      }),
+    const nova = await this.prisma.$transaction(async (tx) => {
+      // Marca a atual como remanejada só se ainda estiver pendente (evita corrida com o avaliador concluindo).
+      const marcada = await tx.atribuicaoFase2.updateMany({
+        where: { id: atual.id, status: "PENDENTE" },
+        data: { status: "REMANEJADA" },
+      });
+      if (marcada.count !== 1) throw new BadRequestException("Esta avaliação acabou de ser concluída ou remanejada. Atualize a página.");
+
+      const anterior = await tx.atribuicaoFase2.findUnique({
+        where: { inscricaoId_avaliadorId: { inscricaoId: atual.inscricaoId, avaliadorId: novoAvaliadorId } },
+      });
+      let criada;
+      if (anterior && anterior.status !== "REMANEJADA") {
+        throw new BadRequestException("Este avaliador já avalia este participante.");
+      } else if (anterior) {
+        // Já foi deste avaliador antes e saiu num remanejamento: volta para ele.
+        criada = await tx.atribuicaoFase2.update({
+          where: { id: anterior.id },
+          data: { status: "PENDENTE", ordem: atual.ordem, atribuidoPorId: actorId },
+        });
+      } else {
+        criada = await tx.atribuicaoFase2.create({
+          data: { inscricaoId: atual.inscricaoId, avaliadorId: novoAvaliadorId, ordem: atual.ordem, atribuidoPorId: actorId },
+        });
+      }
       // O rascunho do avaliador anterior não conta para a nota.
-      this.prisma.avaliacaoFase2.deleteMany({
+      await tx.avaliacaoFase2.deleteMany({
         where: { inscricaoId: atual.inscricaoId, avaliadorId: atual.avaliadorId, concluida: false },
-      }),
-    ]);
+      });
+      return criada;
+    });
     await this.auditoria.log(actorId, "REMANEJAR_FASE2", "AtribuicaoFase2", nova.id, {
       inscricaoId: atual.inscricaoId,
       de: atual.avaliadorId,
       para: novoAvaliadorId,
       ordem: atual.ordem,
+      livre: true,
     });
     return nova;
   }
