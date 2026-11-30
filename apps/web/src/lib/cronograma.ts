@@ -66,13 +66,14 @@ export const CRONOGRAMA: EtapaCronograma[] = [
   {
     id: "avaliacao-fase2",
     atividade: "Avaliação pela banca examinadora",
-    data: "21/11/2026 a 29/11/2026",
+    // Prorrogada em 48 h por decisão da Comissão (30/11/2026).
+    data: "21/11/2026 a 01/12/2026",
     destaque: false,
   },
   {
     id: "resultado",
     atividade: "Resultado preliminar e medalhistas",
-    data: "30/11/2026",
+    data: "02/12/2026",
     destaque: true,
   },
   {
