@@ -855,13 +855,17 @@ export default function PainelFase2() {
             <p className="text-sm text-[var(--text-secondary)]">
               {remanejando.participante} ({remanejando.instituicao}): {remanejando.atribuicao.ordem}º avaliador atual é {remanejando.atribuicao.avaliador}.
             </p>
-            <p className="text-xs text-[var(--text-tertiary)]">Só aparecem avaliadores de outra instituição, com vaga (menos de 10) e que ainda não avaliam este participante.</p>
+            <p className="text-xs text-[var(--text-tertiary)]">Remanejamento livre: qualquer avaliador que ainda não avalia este participante. Os marcados com ⚠ são da mesma instituição do participante ou já estão com 10 ou mais.</p>
             <select value={novoAvaliador} onChange={(e) => setNovoAvaliador(e.target.value)}
               className="w-full h-9 rounded-md bg-[var(--bg-primary)] border border-[var(--border-color)] text-[var(--text-primary)] text-sm px-2">
               <option value="">Escolha o novo avaliador</option>
               {avaliadores
-                .filter((a) => !remanejando.ja.includes(a.id) && a.instituicao && a.instituicao !== remanejando.instituicao && a.carga < a.capacidade)
-                .map((a) => <option key={a.id} value={a.id}>{a.nome} · {a.instituicao} · {a.carga}/{a.capacidade}</option>)}
+                .filter((a) => !remanejando.ja.includes(a.id))
+                .sort((a, b) => a.carga - b.carga || a.nome.localeCompare(b.nome))
+                .map((a) => {
+                  const aviso = a.instituicao === remanejando.instituicao || a.carga >= a.capacidade;
+                  return <option key={a.id} value={a.id}>{aviso ? "⚠ " : ""}{a.nome} · {a.instituicao ?? "sem instituição"} · {a.carga}/{a.capacidade}</option>;
+                })}
             </select>
             <div className="flex justify-end gap-2">
               <Button variant="outline" size="sm" onClick={() => setRemanejando(null)}>Cancelar</Button>
