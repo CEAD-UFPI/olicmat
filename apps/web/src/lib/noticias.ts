@@ -28,6 +28,25 @@ export interface Noticia {
 
 export const NOTICIAS: Noticia[] = [
   {
+    slug: "errata-02-edital-cronograma",
+    titulo: "Errata nº 02 ao Edital nº 01/2026: novo cronograma da etapa final da 1ª OLICMAT",
+    data: "2026-11-30",
+    resumo: `A avaliação da Fase 2 vai até ${dataDe("avaliacao-fase2").split(" a ")[1]}. O resultado preliminar sai em ${dataDe("resultado")}, e a cerimônia de premiação passa para ${dataDe("premiacao")}.`,
+    corpo: [
+      "A Universidade Federal do Piauí (UFPI), por meio do Centro de Educação Aberta e a Distância (CEAD), torna pública a Errata nº 02 ao Edital nº 01/2026, que altera o item 12 (Cronograma) da 1ª Olimpíada de Licenciandos em Matemática (OLICMAT).",
+      `Com a errata, a avaliação da Fase 2 pela banca examinadora passa a ocorrer de ${dataDe("avaliacao-fase2")}. O resultado preliminar e a divulgação dos medalhistas passam para ${dataDe("resultado")}, e a cerimônia de premiação e encerramento da 1ª OLICMAT, para ${dataDe("premiacao")}.`,
+      "A errata também consolida no cronograma as datas das etapas já realizadas: divulgação das inscrições validadas em 06/10/2026, Fase 1 em 08/11/2026, resultado da Fase 1 em 11/11/2026, orientações da Fase 2 de 13/11/2026 a 16/11/2026 e envio dos vídeos e portfólios de 18/11/2026 a 20/11/2026. As demais etapas permanecem inalteradas.",
+      "O cronograma completo e atualizado está disponível na página Cronograma e no Regulamento. Acompanhe os canais oficiais da OLICMAT.",
+    ],
+    anexos: [
+      {
+        rotulo: "Baixar a Errata nº 02 ao Edital nº 01/2026",
+        href: "/arquivos/errata-02-edital-01-2026.pdf",
+        detalhe: "PDF · 2 páginas · assinada em 30/11/2026",
+      },
+    ],
+  },
+  {
     slug: "errata-classificados-fase-2",
     titulo: "Errata: relação dos classificados para a Fase 2 da 1ª OLICMAT",
     data: "2026-11-12",

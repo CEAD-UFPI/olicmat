@@ -47,6 +47,11 @@ export const GRUPOS_DOCUMENTOS: GrupoDocumentos[] = [
         detalhe: "Errata do cronograma, publicada em 06/10/2026 · 2 páginas",
         href: "/arquivos/retificacao-edital-01-2026.pdf",
       },
+      {
+        titulo: "Errata nº 02 ao Edital nº 01/2026",
+        detalhe: "Novo cronograma: avaliação da Fase 2 até 01/12, resultado em 03/12 e premiação em 18/12/2026 · publicada em 30/11/2026 · 2 páginas",
+        href: "/arquivos/errata-02-edital-01-2026.pdf",
+      },
     ],
   },
   {
