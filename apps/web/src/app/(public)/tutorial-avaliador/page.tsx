@@ -97,7 +97,7 @@ export default function TutorialAvaliadorPage() {
       <Secao n={1} id="antes" titulo="Antes de começar">
         <Lista
           itens={[
-            <>A avaliação acontece de <Strong>21/11 a 29/11/2026</Strong>. Procure concluir cada participante em até <Strong>48 horas</Strong> depois de recebê-lo: o resultado sai em 30/11.</>,
+            <>A avaliação acontece de <Strong>21/11 a 01/12/2026</Strong> (até as 23h59, horário de Brasília). Procure concluir cada participante em até <Strong>48 horas</Strong> depois de recebê-lo: o resultado sai em 02/12.</>,
             <>Cada participante é avaliado por <Strong>dois avaliadores</Strong>, que não veem a nota um do outro. Avalie de forma independente.</>,
             <>Leia o <Link href={MANUAL}>Manual da 2ª Fase</Link>: ele descreve o que foi pedido aos participantes e os critérios que você vai usar.</>,
             <>Use um <Strong>computador com boa internet</Strong>. Os vídeos são leves, mas a avaliação fica mais confortável em tela grande.</>,
