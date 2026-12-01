@@ -24,6 +24,11 @@ const DOCUMENTOS = [
     detalhe: "Publicada em 06/10/2026 · PDF · 2 páginas",
     href: "/arquivos/retificacao-edital-01-2026.pdf",
   },
+  {
+    titulo: "Errata nº 02 ao Edital nº 01/2026 (cronograma)",
+    detalhe: "Publicada em 30/11/2026 · PDF · 2 páginas",
+    href: "/arquivos/errata-02-edital-01-2026.pdf",
+  },
 ];
 
 export default function EditalPage() {
