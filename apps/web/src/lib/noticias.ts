@@ -28,6 +28,27 @@ export interface Noticia {
 
 export const NOTICIAS: Noticia[] = [
   {
+    slug: "resultado-medalhistas-mencao-honrosa",
+    titulo: "Divulgados os medalhistas e as menções honrosas da 1ª OLICMAT",
+    data: "2026-12-03",
+    resumo:
+      "Conheça os 15 medalhistas do Ranking Geral Estadual e os 16 participantes contemplados com Menção Honrosa e bolsa de Iniciação Científica.",
+    corpo: [
+      "A Comissão Organizadora da 1ª Olimpíada de Licenciandos em Matemática (OLICMAT) torna público o resultado da olimpíada, após a avaliação das videoaulas e dos portfólios da Fase 2 pela banca examinadora.",
+      "Os 15 primeiros colocados no Ranking Geral Estadual recebem medalha e prêmio em dinheiro: 5 medalhas de ouro (R$ 3.000,00 cada), 5 de prata (R$ 2.000,00 cada) e 5 de bronze (R$ 1.000,00 cada), além de bolsa de Iniciação Científica da FAPEPI. A classificação considera a Nota Final, calculada como 0,40 × Fase 1 + 0,60 × Fase 2, com os critérios de desempate do Edital nº 01/2026.",
+      "Também foram contemplados com Menção Honrosa e bolsa de Iniciação Científica da FAPEPI 16 participantes: os quatro mais bem classificados de cada instituição participante (UFPI, IFPI, UESPI e UFDPar), excluídos os medalhistas.",
+      "A relação completa, com os medalhistas em ordem de classificação e as menções honrosas por instituição, também em ordem de classificação, está disponível em PDF. Cada participante pode consultar as próprias notas da Fase 1 e da Fase 2 no painel da OLICMAT, no menu Resultado.",
+      `A cerimônia de premiação e encerramento da 1ª OLICMAT será realizada em ${dataDe("premiacao")}. Parabéns a todos os licenciandos que participaram desta primeira edição!`,
+    ],
+    anexos: [
+      {
+        rotulo: "Baixar a relação de medalhistas e menções honrosas",
+        href: "/arquivos/resultado-medalhistas-mencao-honrosa-2026.pdf",
+        detalhe: "PDF · 2 páginas",
+      },
+    ],
+  },
+  {
     slug: "errata-02-edital-cronograma",
     titulo: "Errata nº 02 ao Edital nº 01/2026: novo cronograma da etapa final da 1ª OLICMAT",
     data: "2026-11-30",
