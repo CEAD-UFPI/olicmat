@@ -1,4 +1,4 @@
-import { resultadoFinalPublicado } from "../sem-nota-fase1.js";
+import { notasLiberadas } from "../sem-nota-fase1.js";
 import {
   Injectable,
   NotFoundException,
@@ -351,9 +351,9 @@ export class InscricaoService {
     };
   }
 
-  /** Ranking publicado = divulgação final: só então o participante vê notas e medalha. */
-  resultadoFinalPublicado(edicaoId: string) {
-    return resultadoFinalPublicado(this.prisma, edicaoId);
+  /** O Admin liberou as notas (Fase 1 e Fase 2) aos participantes desta edição? */
+  notasLiberadas(edicaoId: string) {
+    return notasLiberadas(this.prisma, edicaoId);
   }
 
   async buscarPorUsuario(userId: string) {

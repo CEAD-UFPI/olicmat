@@ -1,9 +1,8 @@
 /**
- * Notas são reservadas para a DIVULGAÇÃO FINAL (ranking publicado pelo admin).
- * Até lá, nenhuma resposta de API voltada ao participante deve carregar nota de
- * nenhuma fase, nota final ou medalha — passe o registro por esta função antes
- * de devolvê-lo. Depois da publicação do resultado final, use `resultadoFinalPublicado`
- * para liberar.
+ * Notas ficam ocultas do participante até o Admin liberá-las (Edicao.notasLiberadasEm),
+ * depois da divulgação do resultado. Mesmo liberadas, o participante vê SOMENTE as
+ * notas da Fase 1 e da Fase 2 — nunca nota final, medalha ou detalhes.
+ * Passe todo registro de inscrição voltado ao participante por estas funções.
  */
 const CAMPOS_DE_NOTA = ["fase1Nota", "fase2Nota", "notaFinal", "medalha"] as const;
 type CampoDeNota = (typeof CAMPOS_DE_NOTA)[number];
@@ -15,17 +14,22 @@ export function semNotas<T extends object>(inscricao: T | null): Omit<T, CampoDe
   return resto as Omit<T, CampoDeNota>;
 }
 
-/** Nome antigo, mantido: agora também oculta Fase 2, nota final e medalha. */
+/** Nome antigo, mantido: oculta todas as notas e a medalha. */
 export const semNotaFase1 = semNotas;
 
-/** O resultado final está divulgado quando há ranking publicado para a edição. */
-export async function resultadoFinalPublicado(
-  prisma: { rankingSnapshot: { findFirst(args: unknown): Promise<unknown> } },
+/** Com as notas liberadas: mantém só fase1Nota e fase2Nota. */
+export function soNotasDasFases<T extends { fase1Nota?: unknown; fase2Nota?: unknown }>(inscricao: T | null) {
+  if (!inscricao) return null;
+  return { ...semNotas(inscricao), fase1Nota: inscricao.fase1Nota ?? null, fase2Nota: inscricao.fase2Nota ?? null };
+}
+
+/** As notas estão liberadas aos participantes desta edição? */
+export async function notasLiberadas(
+  prisma: { edicao: { findUnique(args: unknown): Promise<unknown> } },
   edicaoId: string,
 ): Promise<boolean> {
-  const snap = await prisma.rankingSnapshot.findFirst({
-    where: { edicaoId, publicadoEm: { not: null } },
-    select: { id: true },
-  });
-  return !!snap;
+  const e = (await prisma.edicao.findUnique({ where: { id: edicaoId }, select: { notasLiberadasEm: true } })) as
+    | { notasLiberadasEm: Date | null }
+    | null;
+  return !!e?.notasLiberadasEm;
 }

@@ -1,27 +1,22 @@
-import { resultadoFinalPublicado, semNotaFase1, semNotas } from "./sem-nota-fase1.js";
+import { notasLiberadas, semNotaFase1, semNotas, soNotasDasFases } from "./sem-nota-fase1.js";
 
-describe("semNotas", () => {
-  it("remove as notas das duas fases, a nota final e a medalha, preservando o resto", () => {
-    const r = semNotas({ id: "i1", fase1Nota: 72.5, fase2Nota: 80, notaFinal: 77, medalha: "OURO", fase1Fim: "fim", status: "CONFIRMADA" });
-    expect(r).toEqual({ id: "i1", fase1Fim: "fim", status: "CONFIRMADA" });
-  });
+const insc = { id: "i1", fase1Nota: 72.5, fase2Nota: 80, notaFinal: 77, medalha: "OURO", status: "CONFIRMADA" };
 
-  it("o nome antigo também oculta tudo", () => {
+describe("notas do participante", () => {
+  it("ocultas: remove notas das fases, nota final e medalha", () => {
+    expect(semNotas(insc)).toEqual({ id: "i1", status: "CONFIRMADA" });
     expect(semNotaFase1({ id: "i1", fase2Nota: 80 })).toEqual({ id: "i1" });
-  });
-
-  it("devolve null quando não há inscrição", () => {
     expect(semNotas(null)).toBeNull();
   });
-});
 
-describe("resultadoFinalPublicado", () => {
-  const prisma = (achou: boolean) => ({ rankingSnapshot: { findFirst: jest.fn().mockResolvedValue(achou ? { id: "s" } : null) } });
-  it("só libera com ranking publicado", async () => {
-    expect(await resultadoFinalPublicado(prisma(false), "e")).toBe(false);
-    expect(await resultadoFinalPublicado(prisma(true), "e")).toBe(true);
-    const p = prisma(true);
-    await resultadoFinalPublicado(p, "e1");
-    expect(p.rankingSnapshot.findFirst).toHaveBeenCalledWith({ where: { edicaoId: "e1", publicadoEm: { not: null } }, select: { id: true } });
+  it("liberadas: só as notas da Fase 1 e da Fase 2, nunca nota final nem medalha", () => {
+    expect(soNotasDasFases(insc)).toEqual({ id: "i1", status: "CONFIRMADA", fase1Nota: 72.5, fase2Nota: 80 });
+    expect(soNotasDasFases({ id: "i2", fase1Nota: 50 })).toEqual({ id: "i2", fase1Nota: 50, fase2Nota: null });
+  });
+
+  it("liberação depende de Edicao.notasLiberadasEm", async () => {
+    const p = (v: Date | null) => ({ edicao: { findUnique: jest.fn().mockResolvedValue({ notasLiberadasEm: v }) } });
+    expect(await notasLiberadas(p(null), "e")).toBe(false);
+    expect(await notasLiberadas(p(new Date()), "e")).toBe(true);
   });
 });

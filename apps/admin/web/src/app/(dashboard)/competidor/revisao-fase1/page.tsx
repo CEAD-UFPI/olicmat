@@ -83,7 +83,7 @@ export default function RevisaoFase1Page() {
               </>
             ) : (
               <p className="sm:col-span-3 text-sm text-[var(--text-secondary)]">
-                Confira abaixo cada questão com o gabarito oficial. As notas serão divulgadas no resultado final da OLICMAT.
+                Confira abaixo cada questão com o gabarito oficial. A nota da Fase 1 aparece no menu "Resultado" quando for liberada pela Comissão.
               </p>
             )}
             <div className="sm:col-span-3 flex flex-wrap justify-center gap-1.5 pt-1">

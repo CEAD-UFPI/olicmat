@@ -77,26 +77,23 @@ export default function CompetidorResultadoPage() {
             </div>
           )}
 
-          <div className="grid sm:grid-cols-3 gap-4">
+          <div className="grid sm:grid-cols-2 gap-4">
             <div className="border border-[var(--border-color)] rounded-2xl p-5 bg-[var(--bg-secondary)] text-center">
-              <p className="text-sm text-[var(--text-secondary)] uppercase tracking-widest mb-2">Fase 1</p>
+              <p className="text-sm text-[var(--text-secondary)] uppercase tracking-widest mb-2">Nota da Fase 1</p>
               <p className="text-3xl font-bold text-[var(--text-primary)] font-[family-name:var(--font-fraunces)]">
-                {inscricao.fase1Fim ? "A divulgar" : "-"}
+                {inscricao.fase1Nota != null ? inscricao.fase1Nota.toLocaleString("pt-BR") : inscricao.fase1Fim ? "A divulgar" : "-"}
               </p>
             </div>
             <div className="border border-[var(--border-color)] rounded-2xl p-5 bg-[var(--bg-secondary)] text-center">
-              <p className="text-sm text-[var(--text-secondary)] uppercase tracking-widest mb-2">Fase 2</p>
+              <p className="text-sm text-[var(--text-secondary)] uppercase tracking-widest mb-2">Nota da Fase 2</p>
               <p className="text-3xl font-bold text-[var(--text-primary)] font-[family-name:var(--font-fraunces)]">
-                {inscricao.fase2Nota != null ? `${inscricao.fase2Nota} pts` : inscricao.fase2Tema ? "A divulgar" : "-"}
-              </p>
-            </div>
-            <div className="border border-[var(--border-color)] rounded-2xl p-5 bg-[var(--bg-secondary)] text-center">
-              <p className="text-sm text-[var(--text-secondary)] uppercase tracking-widest mb-2">Nota Final</p>
-              <p className="text-3xl font-bold font-[family-name:var(--font-fraunces)]" style={{ color: "var(--color-gold-ink)" }}>
-                {inscricao.notaFinal != null ? `${inscricao.notaFinal} pts` : inscricao.fase1Fim ? "A divulgar" : "-"}
+                {inscricao.fase2Nota != null ? inscricao.fase2Nota.toLocaleString("pt-BR") : inscricao.fase2Tema ? "A divulgar" : "-"}
               </p>
             </div>
           </div>
+          <p className="text-sm text-[var(--text-tertiary)] text-center">
+            O resultado oficial, com medalhistas e menções honrosas, está publicado no site da OLICMAT.
+          </p>
         </div>
       )}
     </motion.div>
