@@ -55,6 +55,18 @@ export const GRUPOS_DOCUMENTOS: GrupoDocumentos[] = [
     ],
   },
   {
+    id: "resultado",
+    titulo: "Resultado",
+    documentos: [
+      {
+        titulo: "Medalhistas e Menção Honrosa da 1ª OLICMAT",
+        detalhe: "Divulgado em 03/12/2026 · 15 medalhistas e 16 menções honrosas · 2 páginas",
+        href: "/arquivos/resultado-medalhistas-mencao-honrosa-2026.pdf",
+        novo: true,
+      },
+    ],
+  },
+  {
     id: "fase2",
     titulo: "2ª Fase — Desafio Didático-Tecnológico",
     descricao: "Leia o manual e use o template oficial para montar o seu portfólio.",
