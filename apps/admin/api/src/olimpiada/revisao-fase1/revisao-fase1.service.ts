@@ -1,5 +1,4 @@
 import { BadRequestException, Injectable, NotFoundException } from "@nestjs/common";
-import { resultadoFinalPublicado } from "../sem-nota-fase1.js";
 import { PrismaService } from "../../prisma.service.js";
 import { AuditoriaService } from "../../admin/auditoria/auditoria.service.js";
 import { montarRevisao } from "./revisao-fase1.logic.js";
@@ -62,16 +61,15 @@ export class RevisaoFase1Service {
       select: { questaoId: true, alternativaMarcada: true },
     });
     const revisao = montarRevisao(inscricao.id, questoes, new Map(respostas.map((r) => [r.questaoId, r.alternativaMarcada])));
-    // Nota e totais de acertos só depois da divulgação final; antes, só a conferência questão a questão.
-    const liberada = await resultadoFinalPublicado(this.prisma, edicao.id);
+    // A revisão é só a conferência questão a questão: sem nota nem totais (a nota fica na tela "Resultado").
     return {
       disponivel: true as const,
       participou: true as const,
       prova: prova.titulo,
-      nota: liberada ? inscricao.fase1Nota : null,
+      nota: null,
       itens: revisao.itens,
       total: revisao.total,
-      acertos: liberada ? revisao.acertos : null,
+      acertos: null,
     };
   }
 
@@ -82,6 +80,7 @@ export class RevisaoFase1Service {
     return {
       edicao: edicao.titulo,
       publicadaEm: edicao.revisaoFase1PublicadaEm?.toISOString() ?? null,
+      notasLiberadasEm: edicao.notasLiberadasEm?.toISOString() ?? null,
       prova: prova?.titulo ?? null,
       questoes: prova?.questoes.length ?? 0,
       semGabarito,
@@ -101,6 +100,17 @@ export class RevisaoFase1Service {
       data: { revisaoFase1PublicadaEm: publicar ? new Date() : null },
     });
     await this.auditoria.log(actorId, publicar ? "PUBLICAR_REVISAO_FASE1" : "OCULTAR_REVISAO_FASE1", "Edicao", edicao.id, {});
+    return this.situacao();
+  }
+
+  /** Libera (ou oculta) as notas da Fase 1 e da Fase 2 para os participantes. */
+  async liberarNotas(liberar: boolean, actorId: string) {
+    const edicao = await this.edicao();
+    await this.prisma.edicao.update({
+      where: { id: edicao.id },
+      data: { notasLiberadasEm: liberar ? new Date() : null },
+    });
+    await this.auditoria.log(actorId, liberar ? "LIBERAR_NOTAS_PARTICIPANTES" : "OCULTAR_NOTAS_PARTICIPANTES", "Edicao", edicao.id, {});
     return this.situacao();
   }
 }

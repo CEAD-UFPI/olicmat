@@ -28,7 +28,7 @@ import {
 import type { CriarInscricaoDto } from "./dto/inscricao.dto.js";
 import type { Request as ExpressReq } from "express";
 import { UploadService } from "../../upload/upload.service.js";
-import { semNotas } from "../sem-nota-fase1.js";
+import { semNotas, soNotasDasFases } from "../sem-nota-fase1.js";
 
 interface AuthUser {
   id: string;
@@ -77,9 +77,9 @@ export class InscricaoController {
   @UseGuards(JwtAuthGuard)
   @Get("minha")
   async minha(@Request() req: ExpressReq & { user: AuthUser }) {
-    // Notas (Fase 1, Fase 2, final) e medalha só aparecem depois da divulgação final.
+    // Notas ocultas até o Admin liberá-las; liberadas, só as notas da Fase 1 e da Fase 2.
     const inscricao = await this.inscricaoService.buscarPorUsuario(req.user.id);
-    if (await this.inscricaoService.resultadoFinalPublicado(inscricao.edicaoId)) return inscricao;
+    if (await this.inscricaoService.notasLiberadas(inscricao.edicaoId)) return soNotasDasFases(inscricao);
     return semNotas(inscricao);
   }
 
